@@ -1,0 +1,22 @@
+# Free-tier operating limits
+
+Check the linked dashboards before launch. Offers, geography, card checks and account eligibility can change. The amounts below are planning limits across the relevant account or organization. They do not guarantee service.
+
+| Service | Included usage and failure behavior |
+|---|---|
+| [GitHub Free](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) | Unlimited private repositories with limited features. Private Actions consumes included runner minutes. Leave spending disabled. CI can stop at quota without affecting the local commands. |
+| [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/) | 500 builds a month, 20,000 files per site. At capacity builds fail or wait. Static requests are free. Only /api/* invokes the optional [Functions proxy](https://developers.cloudflare.com/pages/functions/pricing/) sharing 100,000 daily free Workers requests, reset at midnight UTC. At exhaustion API requests may fail. Set Functions to fail closed. |
+| [Supabase Free](https://supabase.com/pricing) | Two active projects, 500 MB database per project, 1 GB object storage and 5 GB uncached egress, separate cached allowance. Idle projects can pause after one week. Overages can cause restrictions including read-only database access. Stop intake before this point. PDFs, indexes and logs count toward database usage. Private downloads and backups consume bandwidth. |
+| [Resend Free](https://resend.com/docs/knowledge-base/account-quotas-and-limits) | 100 messages a day and 3,000 a month, including applicable inbound mail. Delivery stops at quota. Verification and reset need retry via the site. In-app notifications persist. Avoid sending a backlog when enabling email. |
+| [Render Free](https://render.com/docs/free) | Preview only. 750 instance hours per workspace monthly, sleep after 15 idle minutes, ephemeral disk, separate build and egress limits. Exhaustion can suspend services. No keepalive workarounds. |
+| [Cloud Run](https://cloud.google.com/run/pricing) | Optional comparison only. Request billing gives a shared discount equivalent at US base rates to 2 million requests, 180,000 vCPU seconds and 360,000 GiB seconds monthly. Region, networking, builds and image storage can cost extra. [Billing account required](https://cloud.google.com/free/docs/free-cloud-features). An upgraded account charges overages automatically. Do not enable for a strict zero-spend launch. |
+| [Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) | Free model and region availability varies. Check AI Studio for requests per minute, tokens and daily caps. Local policy reserves up to 10 calls per UTC day including retries. No reservation, consent or quota means staff review. Provider 429 goes to staff. |
+| [Razorpay](https://razorpay.com/pricing/) | Test transactions do not settle. Actual captured payments have account-specific fees. No included free production volume assumed. |
+
+## Admission policy
+
+The API counts distinct students with unexpired active enrollments. MAX_ACTIVE_STUDENTS=100 is an admission ceiling, not a promised cohort size. A student can join multiple programs. Default five submissions per UTC day, three attempts per task including the first, eight files per attempt. Finalized files expire after 90 days by default. Unresolved cases stay until decided. Admin Settings controls daily_limit, retention_days and enrollment_gate (1 open, 2 paused). Pausing preserves existing access.
+
+At the 800 KiB image cap, two images × three tasks × one attempt use 4,915,200 bytes per student. 100 students use about 492 MB before retries. Three attempts use about 1.47 GB for that cohort. The 850 MB application budget fits about 57 students at three attempts with just those two images per task. Additional output, sources, notebooks, automated captures and prior cohorts reduce that number. Start with 10–20 students, measure actual usage and staffing, then reassess.
+
+Admin Overview tracks database MB where permitted, file estimates, active students, AI reservations, pending mail and monthly revenue. Legacy files count at 2 MB each in estimates. Provider dashboards are authoritative for bandwidth, old objects, other buckets, API quotas and billing. Check daily, pause enrollment at 70% of any binding allowance and preserve room for retries, payment callbacks and backups. Do not rely on expired objects disappearing while the API sleeps.

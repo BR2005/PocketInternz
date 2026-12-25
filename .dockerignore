@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.env*
+**/__pycache__
+.git
+.venv
+.local
+test-results
+*.log

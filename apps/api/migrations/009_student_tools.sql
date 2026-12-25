@@ -1,0 +1,11 @@
+alter table programs add column category text not null default 'Development';
+update programs set category='Data & AI' where code in ('DS','AI');
+alter table programs add column flexible boolean not null default false;
+update programs set flexible=true where slug in ('web-development','python-programming','data-science');
+alter table enrollments add column duration int check(duration between 1 and 365);
+create table career_workspaces(user_id uuid primary key references users, draft jsonb not null default '{}', public_id uuid unique, published jsonb, updated_at timestamptz not null default now());
+alter table career_workspaces enable row level security;
+alter table users add column invite_code uuid unique not null default gen_random_uuid();
+create table referrals(student uuid primary key references users, inviter uuid not null references users, created_at timestamptz not null default now(),check(student<>inviter));
+alter table referrals enable row level security;
+create index referrals_by_owner on referrals(inviter);

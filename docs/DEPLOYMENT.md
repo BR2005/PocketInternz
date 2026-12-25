@@ -1,0 +1,26 @@
+# Alternative deployment reference
+For current settings and free-tier deployment follow [manual setup](../MANUAL_SETUP.md) and [deployment guide](../DEPLOYMENT_GUIDE.md). Older options below require separate cost and commercial approval. Render Free is preview only.
+Deploy a staging environment first. The external services and browser host require credentials and operator configuration. No accounts are provisioned by this repository.
+
+## Web
+Use the Vercel project root apps/web, enable source files outside the directory and install from the monorepo root using npm ci. Build the shared package and web workspace from the root. Output apps/web/dist (dist relative to the web root). The SPA rewrite is in apps/web/vercel.json. Configure VITE_API_URL with the HTTPS API base including /api. Use same-site custom hostnames such as app.example.org and api.example.org so the HTTP-only SameSite=Lax refresh cookie works. Set PUBLIC_URL to the exact web origin on the API.
+
+## API
+Create a Render Docker web service using infrastructure/api.Dockerfile with the repository root as context. Configure /api/health. Run one instance initially. BullMQ is optional. The maintenance dispatcher runs inside each instance. Keep an instance active. Configure NODE_ENV=production, APP_MODE=production, PUBLIC_URL and a randomly generated JWT_SECRET of at least 32 bytes. Supply only the required credentials. Leave MEMORY_DB unset. Review reverse proxy address handling and request limits before adding instances.
+
+Use a dedicated PostgreSQL database on Supabase. Configure DATABASE_URL on the API only, PG_SSL=true and the appropriate trusted CA when needed. Use a direct or session-pooled connection with a dedicated schema owner. Disable public Data API exposure for the application schema and restrict grants. Built-in migrations enable row security with no browser policies. Back up before deploying. Startup applies ordered SQL files transactionally and never synchronizes entities. Use SEED_PROGRAMS=true for first initialization if the three training programs should be published. Set it back to false afterwards.
+Only for the alternative Redis and R2 setup, configure REDIS_URL with a private Redis connection and noeviction. Use a private R2 bucket, bucket-scoped R2_KEY and R2_SECRET, R2_BUCKET and R2_ENDPOINT. Configure bucket CORS for GET from the exact web origin. Test signed downloads and expiry. Use a verified Resend sender in EMAIL_FROM and provide RESEND_API_KEY. Configure GOOGLE_CLIENT_ID and authorize the web origin for Google Identity Services.
+
+## Evaluation
+Use the apps/ai-evaluator Dockerfile with its directory as context on private hosting. Configure a shared random EVALUATOR_SECRET and private EVALUATOR_URL on the API. Give FastAPI the secret, a multimodal GEMINI_MODEL supporting JSON Schema and GEMINI_API_KEY. Set INPUT_PAISE_PER_MILLION and OUTPUT_PAISE_PER_MILLION to your actual token prices. Without prices the cost is unknown. Costs are estimates for successful responses only. Enforce independent provider quotas.
+Use a dedicated Docker daemon with authenticated transport for disposable containers. Configure the evaluator Docker CLI using DOCKER_HOST, DOCKER_TLS_VERIFY and DOCKER_CERT_PATH with restricted mounted client credentials. Never mount the production application's Docker socket. For local Compose, supply these mounts and variables via a private override, EVALUATOR_URL=http://evaluator:8000 and start with docker compose --profile ai up --build. The browser job receives no evaluator credentials. Review [browser checks](BROWSER_CHECKS.md) before enabling evaluation.
+
+## Billing and issuance
+Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and a distinct RAZORPAY_WEBHOOK_SECRET. Configure automatic capture and subscribe /api/payments/webhook to payment.captured, payment.failed and refund.processed. Verify test-mode orders, failures, webhook retries and refunds before switching environments. Only the public key ID is returned to Checkout. Store a signature image and an appropriate licensed font on private mounted storage if required. Configure SIGNATURE_PATH and CERT_FONT_PATH for those files. Verify names in the languages you support. Keep PUBLIC_URL stable because QR codes are embedded in issued PDFs.
+
+## Before public launch
+- Confirm the public policy copy, retention schedule, authorized signatory and refund procedures with the operator. Configure staff roles using the CLI from a secure one-off job.
+- Test Google sign-in, reset delivery, session rotation, private evidence access, retention and audit logs. Exercise PostgreSQL rollback and backups.
+- Confirm real Chromium captures at all viewports on known demo fixtures. Test expected interaction selectors, blocked destinations, provider downtime and low confidence. Check projection of consent and revocation publicly.
+- Reconcile a Razorpay test payment with the dashboard, PDF, receipt and refund status. Keep test data separate from live records. Monitor job age, retry rates, mail outbox backlog and unpriced AI calls.
+- Restrict Swagger and evaluator access at the network edge. Establish monitoring, isolated backups and recovery drills. Review capacity and coordinate multiple schedulers before scaling.

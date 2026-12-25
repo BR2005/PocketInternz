@@ -1,0 +1,412 @@
+.studentMenu {
+  display: none;
+}
+@media (max-width: 900px) {
+  .studentShell .sidebar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 10px 5%;
+  }
+  .studentShell .sidebar .brand {
+    margin: 0;
+  }
+  .studentMenu {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 9px;
+  }
+  .studentShell .sidebar #workspace-links {
+    display: none;
+  }
+  .studentShell .sidebar #workspace-links.expanded {
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-top: 12px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+}
+.overview {
+  gap: 26px;
+  overflow-wrap: anywhere;
+}
+.intro p {
+  margin-top: 7px;
+}
+.today,
+.stat,
+.tile,
+.assignment,
+.deadline,
+.studentAccount,
+.studentBell {
+  display: flex;
+  align-items: center;
+}
+.today {
+  color: var(--muted);
+  font-weight: 600;
+  gap: 9px;
+  font-size: 0.88rem;
+}
+.studentStats,
+.studyGrid,
+.discoverGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.stat,
+.focusCard {
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.stat {
+  padding: 18px 14px;
+  gap: 12px;
+}
+.stat strong,
+.stat small,
+.assignment strong {
+  display: block;
+}
+.stat strong {
+  font-size: 1.48rem;
+  line-height: 1.2;
+}
+.stat small,
+.assignment small,
+.feedbackList small {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  justify-content: center;
+  flex: none;
+}
+.tile.indigo {
+  background: var(--tint);
+  color: var(--accent);
+}
+.tile.green {
+  background: var(--mint);
+  color: var(--green);
+}
+.tile.blue {
+  background: #e2f1ff;
+  color: #1866cc;
+}
+.tile.orange {
+  background: #fff0d6;
+  color: #a45305;
+}
+.tile.purple {
+  background: #f2e9ff;
+  color: #8634cf;
+}
+.studyGrid {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.studyGrid > div {
+  min-width: 0;
+  gap: 22px;
+}
+.focusCard {
+  overflow: hidden;
+}
+.courseHead {
+  position: relative;
+  background: linear-gradient(
+    115deg,
+    var(--tint),
+    color-mix(in srgb, var(--tint) 80%, #998bff)
+  );
+  padding: 26px;
+}
+.courseHead .art {
+  position: absolute;
+  width: 34%;
+  max-height: 88%;
+  right: 3%;
+  top: 6%;
+  height: 88%;
+  object-fit: contain;
+}
+.courseText {
+  width: 64%;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.courseText small {
+  color: var(--accent);
+  font-size: 0.74rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.work .courseText h2 {
+  font-size: 1.75rem;
+}
+.courseText p,
+.deadline p,
+.feedbackList p,
+.discoverGrid p {
+  font-size: 0.88rem;
+}
+.courseText progress {
+  margin: 0 0 10px;
+  max-width: 310px;
+}
+.courseText progress::-webkit-progress-bar {
+  background: var(--paper);
+}
+.assignmentList {
+  padding: 0 24px;
+}
+.assignment,
+.deadline {
+  gap: 14px;
+  padding: 14px 0;
+}
+.assignment + .assignment,
+.feedbackList a + a,
+.deadline + .deadline {
+  border-top: 1px solid var(--line);
+}
+.assignment div,
+.deadline div {
+  flex: 1;
+}
+.assignment svg,
+.deadline svg {
+  color: var(--muted);
+  flex: none;
+}
+.assignment span {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 30px;
+  padding: 4px 10px;
+}
+.assignment.passed span,
+.assignment.passed svg:first-child {
+  color: var(--green);
+  background: var(--mint);
+}
+.assignment.revise span {
+  background: #ffedd5;
+  color: #9a3412;
+}
+.work .studyGrid .card h2 {
+  font-size: 1.18rem;
+}
+.deadline {
+  padding: 5px 0;
+}
+.deadline + .deadline {
+  padding-top: 16px;
+}
+.deadline span {
+  background: var(--tint);
+  border-radius: 11px;
+  color: var(--accent);
+  font-size: 0.77rem;
+  text-align: center;
+  width: 50px;
+  padding: 6px 0;
+  font-weight: 700;
+}
+.deadline b {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.quiet {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 14px;
+  gap: 12px;
+  background: var(--bg);
+  color: var(--accent);
+  border-radius: 12px;
+}
+.feedbackList .row a {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.feedbackList > a p {
+  margin: 6px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.feedbackList > a + a {
+  padding-top: 16px;
+}
+.discoverGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.discoverGrid b {
+  margin-top: auto;
+  font-size: 0.9rem;
+}
+.stat:hover,
+.discoverGrid a:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.studentAccount {
+  gap: 9px;
+}
+.studentAccount span,
+.studentAccount img {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+  width: 35px;
+  height: 35px;
+  object-fit: cover;
+  font-weight: 800;
+}
+.studentBell {
+  position: relative;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+}
+.studentBell i {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4f46e5;
+  border: 1px solid var(--paper);
+}
+.studentShell .sidebar > div a:nth-child(9) {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  border-radius: 0;
+}
+.studentShell .workTop > div {
+  gap: 8px;
+}
+.studentShell .workTop > span {
+  color: var(--muted);
+  font-weight: 650;
+}
+@media (max-width: 1180px) {
+  .stat {
+    align-items: start;
+    flex-direction: column;
+  }
+  .studentStats {
+    gap: 10px;
+  }
+  .studyGrid .card {
+    padding: 18px;
+  }
+}
+@media (max-width: 900px) {
+  .studentShell .sidebar > div a:nth-child(9) {
+    border: 0;
+    padding-top: 10px;
+    margin: 0;
+    border-radius: 9px;
+  }
+  .studentShell .sidebar > div {
+    scrollbar-width: thin;
+  }
+  .studentShell .workTop {
+    padding: 8px 5%;
+  }
+}
+@media (max-width: 760px) {
+  .studyGrid,
+  .discoverGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studentStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 10px;
+    gap: 8px;
+  }
+  .stat:last-child {
+    grid-column: span 2;
+  }
+  .tile {
+    width: 34px;
+    height: 34px;
+  }
+  .stat small {
+    font-size: 0.74rem;
+  }
+  .today,
+  .studentAccount b {
+    display: none;
+  }
+  .courseHead {
+    padding: 20px;
+  }
+  .courseText {
+    width: 72%;
+  }
+  .courseHead .art {
+    width: 28%;
+    right: 1%;
+  }
+  .courseText .btn {
+    font-size: 0.84rem;
+    padding: 0 12px;
+  }
+  .assignmentList {
+    padding: 0 14px;
+  }
+  .assignment {
+    font-size: 0.88rem;
+    gap: 8px;
+  }
+  .assignment span {
+    padding: 3px 7px;
+    font-size: 0.72rem;
+  }
+  .assignment svg:last-child {
+    display: none;
+  }
+  .studentShell .workTop > div {
+    gap: 2px;
+  }
+  .overview {
+    gap: 18px;
+  }
+  .work .courseText h2 {
+    font-size: 1.4rem;
+  }
+}

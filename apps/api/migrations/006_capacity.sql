@@ -1,0 +1,11 @@
+insert into platform_settings(key,value) values('enrollment_gate',1) on conflict do nothing;
+alter table submission_files add column bytes integer check(bytes>=0);
+create table ai_daily_usage(day date primary key, calls integer not null check(calls>0));
+alter table ai_daily_usage enable row level security;
+create index jobs_pending on evaluation_jobs(updated_at) where status='QUEUED';
+create index submission_history on submissions(enrollment_id,created_at desc);
+create index notification_pending on notifications(created_at) where not delivered;
+create index payments_month on payments(created_at);
+create index evidence_retention on submission_files(created_at);
+create index active_students on enrollments(user_id) where status='ACTIVE';
+create index token_expiry on refresh_tokens(expires);

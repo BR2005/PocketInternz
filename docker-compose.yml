@@ -1,0 +1,65 @@
+name: pocketinternz
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pocketinternz
+      POSTGRES_USER: pocket
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U pocket -d pocketinternz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    profiles: [redis]
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    command: ["redis-server","--appendonly","yes","--maxmemory-policy","noeviction"]
+    volumes: [redisdata:/data]
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/api.Dockerfile
+    environment:
+      NODE_ENV: development
+      APP_MODE: local
+      BIND_HOST: 0.0.0.0
+      PUBLIC_URL: http://localhost:5173
+      DATABASE_URL: postgresql://pocket:${POSTGRES_PASSWORD}@db:5432/pocketinternz
+      REDIS_URL: ${REDIS_URL:-}
+      EVALUATION_MODE: ${EVALUATION_MODE:-MANUAL}
+      EVALUATOR_URL: ${EVALUATOR_URL:-}
+      AI_EVALUATION_ENABLED: ${AI_EVALUATION_ENABLED:-false}
+      ISOLATED_BROWSER_ENABLED: ${ISOLATED_BROWSER_ENABLED:-false}
+      EVALUATOR_SECRET: ${EVALUATOR_SECRET:-}
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [private:/app/.local]
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [api]
+  evaluator:
+    profiles: [ai]
+    build: apps/ai-evaluator
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      AI_EVALUATION_ENABLED: ${AI_EVALUATION_ENABLED:-false}
+      ISOLATED_BROWSER_ENABLED: ${ISOLATED_BROWSER_ENABLED:-false}
+      EVALUATOR_SECRET: ${EVALUATOR_SECRET:-}
+      INPUT_PAISE_PER_MILLION: ${INPUT_PAISE_PER_MILLION:-}
+      OUTPUT_PAISE_PER_MILLION: ${OUTPUT_PAISE_PER_MILLION:-}
+      DOCKER_HOST: ${DOCKER_HOST:-}
+    mem_limit: 1g
+volumes:
+  pgdata:
+  redisdata:
+  private:

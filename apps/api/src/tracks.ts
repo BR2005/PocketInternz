@@ -1,0 +1,347 @@
+import { issuer } from "@pocket/shared";
+import { Sql } from "./db";
+import { limits } from "./config";
+
+// Original project briefs. Each row names the project, skills and three concrete deliverables.
+const tracks = [
+  [
+    "FS",
+    "Full Stack Development",
+    "Development",
+    "a campus equipment lending portal",
+    "React,API,SQL",
+    "catalog with availability filters",
+    "reservation API with conflict handling",
+    "integrated return flow with persistent records",
+  ],
+  [
+    "JV",
+    "Java Development",
+    "Development",
+    "a railway seat simulator",
+    "Java,Collections,JUnit",
+    "seat map with class-based bookings",
+    "file store with duplicate seat checks",
+    "cancellation and waitlist promotion tests",
+  ],
+  [
+    "DA",
+    "Data Analytics",
+    "Data & AI",
+    "a retail returns dashboard",
+    "SQL,Spreadsheets,Dashboards",
+    "cleaned order table with return flags",
+    "monthly return rates split by product",
+    "dashboard with two traceable recommendations",
+  ],
+  [
+    "AI",
+    "AI and Machine Learning",
+    "Data & AI",
+    "a library demand forecast",
+    "Python,Regression,Model evaluation",
+    "time-based split with missing-date checks",
+    "seasonal baseline and error table",
+    "comparison with a fitted model on held-out dates",
+  ],
+  [
+    "UX",
+    "UI and UX Design",
+    "Design & media",
+    "an accessible ticket kiosk",
+    "Figma,User flows,Accessibility",
+    "journey map and low-fidelity screens",
+    "keyboard-accessible interactive prototype",
+    "usability findings and revised error states",
+  ],
+  [
+    "CS",
+    "Cybersecurity",
+    "Security",
+    "a staff privacy onboarding kit",
+    "Privacy,Access control,Documentation",
+    "fictional data classification register",
+    "least-privilege roles matrix",
+    "staff reporting guide and tabletop checklist",
+  ],
+  [
+    "DM",
+    "Digital Marketing",
+    "Business",
+    "a community library campaign",
+    "Audience research,Copywriting,Analytics",
+    "audience profiles and measurable goals",
+    "two-channel campaign calendar",
+    "performance report using sample click counts",
+  ],
+  [
+    "AP",
+    "App Development",
+    "Development",
+    "a mobile reading journal",
+    "Mobile UI,State,Storage",
+    "book list with progress inputs",
+    "offline storage and editing",
+    "reading goals with accessible reminders",
+  ],
+  [
+    "PV",
+    "Pharmacovigilance",
+    "Health & life sciences",
+    "a fictional safety-document archive",
+    "Indexing,Documentation,Quality assurance",
+    "mock document register with version IDs",
+    "metadata completeness dashboard",
+    "revision log and archive handoff checklist",
+  ],
+  [
+    "CP",
+    "C++ Programming",
+    "Development",
+    "a text-based puzzle engine",
+    "C++,STL,Testing",
+    "board representation and move rules",
+    "save and restore system",
+    "scoring and invalid-move test suite",
+  ],
+  [
+    "GD",
+    "Game Development",
+    "Design & media",
+    "an original gravity puzzle game",
+    "Game loops,Physics,Level design",
+    "playable movement and gravity prototype",
+    "three original levels with restart",
+    "scoring screen and playtest improvements",
+  ],
+  [
+    "BC",
+    "Blockchain Development",
+    "Development",
+    "a simulated shared library ledger",
+    "Data modeling,Events,TypeScript",
+    "event format for items and loans",
+    "append-only local transaction history",
+    "replay view for outstanding loans",
+  ],
+  [
+    "QA",
+    "Software Testing",
+    "Development",
+    "a quality plan for a demo calculator",
+    "Test design,Automation,Reporting",
+    "requirements traceability matrix",
+    "automated arithmetic regression checks",
+    "release report with reproducible functional defects",
+  ],
+  [
+    "GA",
+    "Generative AI",
+    "Data & AI",
+    "an FAQ assistant prototype using sample responses",
+    "Prompt design,Prototyping,Evaluation",
+    "curated FAQ dataset with source notes",
+    "mock conversation interface and fallback",
+    "answer quality comparison across ten questions",
+  ],
+  [
+    "CC",
+    "Cloud Computing",
+    "Cloud & DevOps",
+    "a local cloud architecture simulation",
+    "Architecture,Capacity,Monitoring",
+    "service diagram with request paths",
+    "local container demo and health checks",
+    "resource usage chart with a scaling proposal",
+  ],
+  [
+    "DO",
+    "DevOps",
+    "Cloud & DevOps",
+    "a repeatable release pipeline",
+    "Git,CI,Containers",
+    "automated lint and test steps",
+    "reproducible local image build",
+    "rollback rehearsal and release notes",
+  ],
+  [
+    "SG",
+    "Security Governance",
+    "Security",
+    "a small nonprofit access review",
+    "Governance,Policy,Training",
+    "fictional account inventory",
+    "quarterly access review worksheet",
+    "onboarding and offboarding procedures",
+  ],
+  [
+    "AN",
+    "2D Animation",
+    "Design & media",
+    "an original bouncing parcel animation",
+    "Storyboarding,Timing,Illustration",
+    "six-panel storyboard and style sheet",
+    "keyframes with arcs and squash",
+    "polished sequence and timing breakdown",
+  ],
+  [
+    "TD",
+    "3D Animation",
+    "Design & media",
+    "an original desk-lamp animation",
+    "Blender,Rigging,Lighting",
+    "articulated lamp model",
+    "joint constraints and pose sheet",
+    "lit render sequence with motion study",
+  ],
+  [
+    "VE",
+    "Video Editing",
+    "Design & media",
+    "a silent campus highlights reel",
+    "Editing,Color,Captioning",
+    "own-footage shot list and edit plan",
+    "rough cut with continuity notes",
+    "graded sequence with readable captions",
+  ],
+  [
+    "GR",
+    "Graphic Design",
+    "Design & media",
+    "an identity kit for a reading festival",
+    "Typography,Branding,Layout",
+    "original logo and palette",
+    "poster with type hierarchy",
+    "print and social variants with usage rules",
+  ],
+  [
+    "HR",
+    "Human Resources",
+    "Business",
+    "an inclusive onboarding plan",
+    "Communication,Planning,Survey design",
+    "first-week timetable",
+    "buddy handbook and resource checklist",
+    "feedback form and synthetic survey summary",
+  ],
+  [
+    "FI",
+    "Finance",
+    "Business",
+    "a fictional stationery shop budget",
+    "Spreadsheets,Budgeting,Visualization",
+    "expense ledger with validation",
+    "monthly cash-flow model",
+    "scenario comparison using made-up costs",
+  ],
+  [
+    "CW",
+    "Content Writing",
+    "Business",
+    "a student magazine issue",
+    "Research,Editing,Publishing",
+    "editorial plan with credited sources",
+    "feature article and revision notes",
+    "final layout and accessible summary",
+  ],
+  [
+    "HA",
+    "Healthcare Data Analytics",
+    "Health & life sciences",
+    "a synthetic appointment scheduling dashboard",
+    "SQL,Visualization,Reporting",
+    "fictional appointment table and data dictionary",
+    "waiting-time summaries by weekday",
+    "capacity dashboard without patient information",
+  ],
+  [
+    "BI",
+    "Bioinformatics",
+    "Health & life sciences",
+    "a research publication catalog",
+    "Metadata,Data cleaning,Visualization",
+    "article metadata table using fictional citations",
+    "duplicate title report and corrections",
+    "interactive publication trend chart",
+  ],
+  [
+    "CB",
+    "Computational Biology",
+    "Health & life sciences",
+    "a synthetic wildlife observation atlas",
+    "Python,Mapping,Statistics",
+    "fictional animal sighting register",
+    "monthly counts and uncertainty notes",
+    "habitat comparison chart and limitations",
+  ],
+] as const;
+export async function seedTracks(q: Sql) {
+  if (await q.one("select 1 from platform_settings where key='tracks_seeded'"))
+    return;
+  for (const [
+    code,
+    title,
+    category,
+    project,
+    skills,
+    first,
+    second,
+    third,
+  ] of tracks) {
+    await q.many(
+      "insert into program_domains(code,title) values($1,$2) on conflict do nothing",
+      [code, title],
+    );
+    const slug = title.toLowerCase().replace("++", "pp").replaceAll(" ", "-");
+    const program = await q.one(
+      "insert into programs(title,slug,code,category,description,difficulty,days,skills,outcomes,pass,price,type,issuer,published,flexible) values($1,$2,$3,$4,$5,'Beginner',30,$6,$7,60,$8,'Practical training',$9,true,true) on conflict(slug) do nothing returning id",
+      [
+        title,
+        slug,
+        code,
+        category,
+        "Create " +
+          project +
+          ". Start with a " +
+          first +
+          " and finish with a documented case study.",
+        skills.split(","),
+        [first, second, third].map((v) => "Deliver a " + v),
+        limits.price * 100,
+        issuer,
+      ],
+    );
+    if (!program) continue;
+    const steps = [
+      first,
+      second,
+      third,
+      "quality review with three checks and before-and-after evidence",
+      "portfolio case study covering your process, results and limitations",
+    ];
+    for (const [i, step] of steps.entries()) {
+      const task = await q.one(
+        "insert into tasks(program_id,position,title,description,strategy) values($1,$2,$3,$4,'static') returning id",
+        [
+          program.id,
+          i + 1,
+          step[0].toUpperCase() + step.slice(1),
+          "Your project is " +
+            project +
+            ". Deliver a " +
+            step +
+            ". Use original materials and synthetic examples. Show your work in screenshots and explain a design choice, a check you performed and what changed.",
+        ],
+      );
+      await q.many(
+        "insert into task_requirements(task_id,label,mandatory) values($1,$2,true),($1,'Readable output screenshots',true),($1,'Explain one decision and one quality check',true),($1,'Document limitations and next steps',false)",
+        [task.id, step],
+      );
+      await q.many(
+        "insert into evaluation_rubrics(task_id,criterion,marks) values($1,'requirements',40),($1,'quality',30),($1,'evidence',20),($1,'communication',10)",
+        [task.id],
+      );
+    }
+  }
+  await q.many("insert into platform_settings values('tracks_seeded',1)");
+}

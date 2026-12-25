@@ -1,0 +1,47 @@
+{
+  "name": "@pocket/api",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tsc && node dist/main.js",
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "start": "node dist/main.js",
+    "admin": "node dist/admin-cli.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.873.0",
+    "@aws-sdk/s3-request-presigner": "^3.873.0",
+    "@electric-sql/pglite": "^0.3.10",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/platform-express": "^11.1.6",
+    "@nestjs/swagger": "^11.2.0",
+    "@nestjs/throttler": "^6.4.0",
+    "@pocket/shared": "*",
+    "bullmq": "^5.58.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.1",
+    "google-auth-library": "^10.3.0",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2",
+    "pdfkit": "^0.17.2",
+    "pg": "^8.16.3",
+    "qrcode": "^1.5.4",
+    "reflect-metadata": "^0.2.2",
+    "resend": "^6.0.0",
+    "rxjs": "^7.8.2",
+    "sharp": "^0.34.3",
+    "typeorm": "~0.3.27",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.3",
+    "@types/multer": "^2.0.0",
+    "@types/pdfkit": "^0.17.2",
+    "@types/qrcode": "^1.5.5"
+  }
+}

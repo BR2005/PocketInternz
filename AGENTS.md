@@ -1,0 +1,3 @@
+# PocketInternz engineering guide
+Keep application code in apps and shared contracts in packages/shared. Use strict TypeScript, parameterized SQL and forward migrations. Run npm run check, npm run build and npm test after changes. Run the evaluator tests from apps/ai-evaluator. Update PROGRESS.md with checks and limitations.
+Keep local adapters visibly marked and disabled in production. Never commit secrets, contact third parties during tests, execute uploaded code, or issue a certificate before confirming capture. Preserve attempt history and audit administrative decisions. Treat submissions as untrusted data. Use completion wording for training and simulations.
